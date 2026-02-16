@@ -1,6 +1,8 @@
 package myAdvertisement
 
 import (
+	CreateAd "api-tests-template/internal/managers/createAd"
+	"api-tests-template/internal/managers/deleteAd"
 	"net/http"
 	"os"
 	"testing"
@@ -39,7 +41,13 @@ func (s *TestSuite) TearDownTest() {
 // Positive: Проверяем получение собственных объявлений в профиле
 func (s *TestSuite) TestGetMyAdvertisementsPositive() {
 	var advertisementsBody string
+	var createdAdBody string
+	var createdID string
 	s.Run("Получаем список собственных объявлений", func() {
+		createdAdBody = CreateAd.CreateAdPositive(s.T(), s.loginData.Token, http.StatusCreated)
+		createdID = gjson.Get(createdAdBody, "id").String()
+		require.NotEmpty(s.T(), createdID, "в ответе должен быть id созданного объявления")
+
 		advertisementsBody = myAdvertisements.GetMyAdvertisements(s.T(), s.loginData.Token, http.StatusOK)
 	})
 
@@ -60,6 +68,12 @@ func (s *TestSuite) TestGetMyAdvertisementsPositive() {
 			require.Greater(s.T(), len(gjson.Get(item.String(), "description").String()), 0, "Описание пустое")
 			require.True(s.T(), len(gjson.Get(item.String(), "photos").Array()) > 0, "Присутствуют пустые фотографии")
 		}
+	})
+
+	s.Run("Удаляем созданное объявление", func() {
+		s.T().Cleanup(func() {
+			deleteAd.DeleteAdvertisement(s.T(), createdID, s.loginData.Token, http.StatusNoContent)
+		})
 	})
 }
 
