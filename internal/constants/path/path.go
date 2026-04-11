@@ -3,9 +3,9 @@ package path
 const (
 	AuthLoginPath        = "/auth/login"
 	MyAdvertisementsPath = "/my/advertisements"
-	CreateAdPath         = "/advertisement"
-	GetAdPath            = "/advertisement"
-	GetAdsPath           = "/advertisements"
-	GetPhotos            = "/advertisements/{id}/photos"
-	DeleteAd             = "/advertisement"
+
+	AdvertisementPath = "/advertisement"
+
+	AdvertisementsPath       = "/advertisements"
+	AdvertisementsPhotosPath = "/advertisements/{id}/photos"
 )
